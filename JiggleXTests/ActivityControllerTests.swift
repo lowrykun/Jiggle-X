@@ -51,7 +51,7 @@ final class ActivityControllerTests: XCTestCase {
     }
 
     private func makeController() -> ActivityController {
-        let controller = ActivityController(persistence: persistence, idleMonitor: idle, nudger: nudger,
+        let controller = ActivityController(persistence: persistence, idleMonitor: idle, nudger: nudger, screenWaker: FakeNudger(),
                                             clock: clock, napPreventer: napPreventer, eventLog: eventLog,
                                             calendar: newYorkCalendar)
         controller.refresh()

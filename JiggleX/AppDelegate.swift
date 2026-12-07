@@ -6,6 +6,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         persistence: .shared,
         idleMonitor: SystemIdleMonitor(),
         nudger: MouseJiggleNudger(poster: SystemEventPoster(), displayWaker: PowerAssertionNudger()),
+        // Its own assertion: releasing the jiggle nudger must not end Keep Screen On.
+        screenWaker: PowerAssertionNudger(),
         clock: SystemNowProvider(),
         napPreventer: SystemNapPreventer(),
         eventLog: AppLog.shared

@@ -22,7 +22,7 @@ final class RandomBreakTests: XCTestCase {
         clock = FakeClock(date(2026, 10, 21, 10))
         eventLog = FakeEventLog()
         requestedRanges = []
-        controller = ActivityController(persistence: persistence, idleMonitor: idle, nudger: nudger,
+        controller = ActivityController(persistence: persistence, idleMonitor: idle, nudger: nudger, screenWaker: FakeNudger(),
                                         clock: clock, napPreventer: FakeNapPreventer(), eventLog: eventLog,
                                         calendar: newYorkCalendar,
                                         randomDuration: { [unowned self] range in

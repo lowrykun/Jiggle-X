@@ -17,6 +17,8 @@ final class ActivityController {
     private let persistence: PersistenceManager
     private let idleMonitor: IdleMonitor
     private let nudger: ActivityNudger
+    /// Keeps the display awake for "Keep Screen On" (a power assertion, not the mouse).
+    private let screenWaker: ActivityNudger
     private let clock: NowProvider
     private let napPreventer: NapPreventer
     private let eventLog: EventLog
@@ -36,12 +38,13 @@ final class ActivityController {
     /// While set, no jiggles are made until this time (or until the user is back).
     private(set) var breakUntil: Date?
 
-    init(persistence: PersistenceManager, idleMonitor: IdleMonitor, nudger: ActivityNudger,
+    init(persistence: PersistenceManager, idleMonitor: IdleMonitor, nudger: ActivityNudger, screenWaker: ActivityNudger,
          clock: NowProvider, napPreventer: NapPreventer, eventLog: EventLog, calendar: Calendar = .autoupdatingCurrent,
          randomDuration: @escaping (ClosedRange<TimeInterval>) -> TimeInterval = { .random(in: $0) }) {
         self.persistence = persistence
         self.idleMonitor = idleMonitor
         self.nudger = nudger
+        self.screenWaker = screenWaker
         self.clock = clock
         self.napPreventer = napPreventer
         self.eventLog = eventLog
@@ -67,22 +70,23 @@ final class ActivityController {
                 ? .active : .outsideHours
         }
 
-        guard newState != state else { return }
+        guard newState != state else { return updateNapPrevention() }
         if state == .active { nudger.release() }
-        if newState == .active { napPreventer.begin() } else { napPreventer.end() }
         // Each active stretch starts with a fresh break clock and no break.
         breakStartedAt = nil
         breakUntil = nil
         breakClockStart = now
         state = newState
+        updateNapPrevention()
         eventLog.log("State → \(newState)", category: "Activity")
         onStateChange?(newState)
     }
 
     func tick() {
         refresh()
-        guard state == .active else { return }
         let now = clock.now()
+        keepScreenAwake(now: now)
+        guard state == .active else { return }
         let idle = idleMonitor.secondsSinceLastInput()
         let lastInputAt = now.addingTimeInterval(-idle)
         if lastJiggleAt.map({ lastInputAt > $0.addingTimeInterval(Self.jiggleEchoSlack) }) ?? true {
@@ -135,6 +139,48 @@ final class ActivityController {
         eventLog.log("Break ended (\(reason))", category: "Activity")
     }
 
+    // MARK: - Keep Screen On
+
+    /// The end of the "Keep Screen On" override, or nil when it's off or has expired.
+    var keepScreenOnUntil: Date? {
+        guard let end = persistence.keepScreenOnUntil, clock.now() < end else { return nil }
+        return end
+    }
+
+    /// Keeps the display awake until `end`, in any run state, starting now.
+    func keepScreenOn(until end: Date) {
+        persistence.keepScreenOnUntil = end
+        eventLog.log("Keep Screen On until \(ISO8601DateFormatter().string(from: end))", category: "Activity")
+        updateNapPrevention()
+        screenWaker.declareActivity()
+    }
+
+    func stopKeepingScreenOn() {
+        guard persistence.keepScreenOnUntil != nil else { return }
+        endKeepingScreenOn(reason: "Keep Screen On stopped")
+    }
+
+    private func keepScreenAwake(now: Date) {
+        guard let end = persistence.keepScreenOnUntil else { return }
+        if now < end {
+            screenWaker.declareActivity()
+        } else {
+            endKeepingScreenOn(reason: "Keep Screen On ended (expired)")
+        }
+    }
+
+    private func endKeepingScreenOn(reason: String) {
+        persistence.keepScreenOnUntil = nil
+        screenWaker.release()
+        eventLog.log(reason, category: "Activity")
+        updateNapPrevention()
+    }
+
+    /// The tick timer must not be App Napped while either job needs it.
+    private func updateNapPrevention() {
+        if state == .active || keepScreenOnUntil != nil { napPreventer.begin() } else { napPreventer.end() }
+    }
+
     func pause() {
         persistence.pauseState = .paused
         refresh()
@@ -185,6 +231,7 @@ final class ActivityController {
         observers.forEach { center, token in center.removeObserver(token) }
         observers = []
         nudger.release()
+        screenWaker.release()
         napPreventer.end()
     }
 }
