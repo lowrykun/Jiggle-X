@@ -54,6 +54,14 @@ final class PersistenceManagerTests: XCTestCase {
         XCTAssertEqual(persistence.schedule, .default)
     }
 
+    func testKeepScreenOnUntilRoundTripAndClear() {
+        XCTAssertNil(persistence.keepScreenOnUntil)
+        persistence.keepScreenOnUntil = date(2026, 12, 5, 15)
+        XCTAssertEqual(PersistenceManager(defaults: defaults).keepScreenOnUntil, date(2026, 12, 5, 15))
+        persistence.keepScreenOnUntil = nil
+        XCTAssertNil(PersistenceManager(defaults: defaults).keepScreenOnUntil)
+    }
+
     func testIdleThresholdClampedOnRead() {
         var s = Schedule.default
         s.idleThreshold = 10

@@ -33,6 +33,21 @@ final class PersistenceManager {
         set { encode(newValue, forKey: Constants.Keys.breakSettings) }
     }
 
+    /// End of the "Keep Screen On" override, or nil when it's off. Stored as seconds
+    /// since 1970; expiry is the controller's job.
+    var keepScreenOnUntil: Date? {
+        get {
+            (defaults.object(forKey: Constants.Keys.keepScreenOnUntil) as? Double).map(Date.init(timeIntervalSince1970:))
+        }
+        set {
+            if let newValue {
+                defaults.set(newValue.timeIntervalSince1970, forKey: Constants.Keys.keepScreenOnUntil)
+            } else {
+                defaults.removeObject(forKey: Constants.Keys.keepScreenOnUntil)
+            }
+        }
+    }
+
     var hasLaunchedBefore: Bool {
         get { defaults.bool(forKey: Constants.Keys.hasLaunchedBefore) }
         set { defaults.set(newValue, forKey: Constants.Keys.hasLaunchedBefore) }

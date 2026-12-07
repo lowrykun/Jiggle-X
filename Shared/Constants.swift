@@ -8,6 +8,7 @@ enum Constants {
         static let schedule = "schedule"
         static let pauseState = "pauseState"
         static let breakSettings = "breakSettings"
+        static let keepScreenOnUntil = "keepScreenOnUntil"
         static let hasLaunchedBefore = "hasLaunchedBefore"
     }
 }
