@@ -13,6 +13,8 @@ final class ActivityController {
 
     private(set) var state: RunState = .outsideHours
     var onStateChange: ((RunState) -> Void)?
+    /// Called when Keep Screen On starts, stops or expires.
+    var onKeepScreenOnChange: (() -> Void)?
 
     private let persistence: PersistenceManager
     private let idleMonitor: IdleMonitor
@@ -153,6 +155,7 @@ final class ActivityController {
         eventLog.log("Keep Screen On until \(ISO8601DateFormatter().string(from: end))", category: "Activity")
         updateNapPrevention()
         screenWaker.declareActivity()
+        onKeepScreenOnChange?()
     }
 
     func stopKeepingScreenOn() {
@@ -174,6 +177,7 @@ final class ActivityController {
         screenWaker.release()
         eventLog.log(reason, category: "Activity")
         updateNapPrevention()
+        onKeepScreenOnChange?()
     }
 
     /// The tick timer must not be App Napped while either job needs it.

@@ -57,5 +57,6 @@ If 1 or 2 fail, check the log first: idle not dropping after an "ok" nudge means
 - [ ] Keep Screen On, outside hours: choose 1 Hour → status line "Screen on until …",
       log `Keep Screen On until …`, `pmset -g assertions | grep -i jiggle` shows a
       UserIsActive assertion, and the display stays awake past its sleep setting.
-      Stop Keeping Screen On removes it. Quit and relaunch while on → still on.
+      Menu-bar icon is solid while it's on, tooltip "Screen on until …".
+      Stop Keeping Screen On removes it (icon dims again outside hours). Quit and relaunch while on → still on.
 - [ ] Sleep the Mac mid-window, wake after the window ends → outside hours, no nudge.

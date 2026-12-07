@@ -28,11 +28,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AccessibilityPermission.request()
         }
         menuBarManager.setup()
-        controller.onStateChange = { [weak self] state in
-            self?.menuBarManager.updateIcon(for: state)
-        }
+        controller.onStateChange = { [weak self] _ in self?.menuBarManager.updateIcon() }
+        controller.onKeepScreenOnChange = { [weak self] in self?.menuBarManager.updateIcon() }
         controller.start()
-        menuBarManager.updateIcon(for: controller.state)
+        menuBarManager.updateIcon()
 
         if FirstLaunch.shouldShowSettings(.shared) {
             menuBarManager.openSettings()

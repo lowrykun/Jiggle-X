@@ -125,6 +125,20 @@ final class KeepScreenOnControllerTests: XCTestCase {
         XCTAssertEqual(screenWaker.nudges, 1)
     }
 
+    func testNotifiesOnStartStopAndExpiry() {
+        let controller = makeController()
+        var changes = 0
+        controller.onKeepScreenOnChange = { changes += 1 }
+        controller.keepScreenOn(until: clock.current + 3600)
+        XCTAssertEqual(changes, 1)
+        controller.stopKeepingScreenOn()
+        XCTAssertEqual(changes, 2)
+        controller.keepScreenOn(until: clock.current + 60)
+        clock.current += 60
+        controller.tick()
+        XCTAssertEqual(changes, 4)
+    }
+
     func testLogsStart() {
         let controller = makeController()
         let end = clock.current + 3600

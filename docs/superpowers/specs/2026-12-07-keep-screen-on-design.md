@@ -14,7 +14,10 @@ learning another tool (`caffeinate`). Teams status doesn't matter for this.
 - Goal: one-click, time-limited "keep the display awake", available in any run state.
 - Goal: ends automatically; never requires touching the schedule.
 - Non-goal: Teams presence, mouse jiggling, random breaks.
-- Non-goals (for now): "until I turn it off", custom durations, a distinct menu-bar icon.
+- Non-goals (for now): "until I turn it off", custom durations, a *new* menu-bar icon.
+- Amended 2026-12-07 after testing: the existing solid ("active") icon shows whenever
+  Jiggle-X influences the screen, i.e. while active **or** while Keep Screen On is on;
+  the tooltip then reads "Screen on until …".
 - Anti-goal: the screen staying on overnight because the user forgot to turn it off.
 
 ## Approaches

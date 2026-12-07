@@ -22,21 +22,23 @@ final class MenuBarManager: NSObject, NSWindowDelegate {
             button.action = #selector(statusItemClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
-        updateIcon(for: controller.state)
+        updateIcon()
         AppLog.shared.log("Menu bar set up", category: "MenuBar")
     }
 
-    /// Reflect the run state in the icon: solid mouse while keeping you available,
-    /// dimmed outline otherwise.
-    func updateIcon(for state: RunState) {
+    /// Solid mouse while Jiggle-X is influencing the screen (active, or Keep Screen
+    /// On), dimmed outline otherwise.
+    func updateIcon() {
         guard let button = statusItem?.button else { return }
-        let isActive = state == .active
+        let state = controller.state
+        let until = controller.keepScreenOnUntil
+        let isActive = MenuContent.isIconActive(state, keepScreenOnUntil: until)
         let image = NSImage(systemSymbolName: isActive ? "computermouse.fill" : "computermouse",
                             accessibilityDescription: "Jiggle-X")
         image?.isTemplate = true
         button.image = image
         button.appearsDisabled = !isActive
-        button.toolTip = MenuContent.statusTitle(state)
+        button.toolTip = MenuContent.tooltip(state, keepScreenOnUntil: until)
     }
 
     // MARK: - Click handling

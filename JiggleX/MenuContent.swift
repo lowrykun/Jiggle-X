@@ -22,6 +22,19 @@ enum MenuContent {
         }
     }
 
+    /// Solid icon whenever Jiggle-X is influencing the screen: active, or keeping it on.
+    static func isIconActive(_ state: RunState, keepScreenOnUntil: Date?) -> Bool {
+        state == .active || keepScreenOnUntil != nil
+    }
+
+    static func tooltip(_ state: RunState, keepScreenOnUntil: Date?,
+                        calendar: Calendar = .autoupdatingCurrent) -> String {
+        if state != .active, let end = keepScreenOnUntil {
+            return screenOnStatus(until: end, calendar: calendar)
+        }
+        return statusTitle(state, calendar: calendar)
+    }
+
     /// Status line while "Keep Screen On" is on, e.g. "Screen on until 3:40 PM".
     static func screenOnStatus(until end: Date, calendar: Calendar = .autoupdatingCurrent) -> String {
         let parts = calendar.dateComponents([.hour, .minute], from: end)
