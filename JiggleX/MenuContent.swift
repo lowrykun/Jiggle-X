@@ -22,6 +22,13 @@ enum MenuContent {
         }
     }
 
+    /// Status line while "Keep Screen On" is on, e.g. "Screen on until 3:40 PM".
+    static func screenOnStatus(until end: Date, calendar: Calendar = .autoupdatingCurrent) -> String {
+        let parts = calendar.dateComponents([.hour, .minute], from: end)
+        let time = Schedule.format(TimeOfDay(hour: parts.hour ?? 0, minute: parts.minute ?? 0), calendar: calendar)
+        return String(localized: "Screen on until \(time)")
+    }
+
     /// Shown at the top of the status menu while Jiggle-X can't move the mouse.
     static func permissionWarning(hasAccess: Bool) -> String? {
         hasAccess ? nil : String(localized: "⚠︎ Needs Accessibility permission — Open Settings…")

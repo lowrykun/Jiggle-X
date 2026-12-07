@@ -59,6 +59,13 @@ a break early. Because jiggles reset HID idle, the controller tells the user's i
 from its own by remembering `lastJiggleAt`: any input more than 2 s after it is real.
 Logged as `Break: …` / `Break ended (…)`.
 
+**Keep Screen On** (status menu › Keep Screen On ▸ 1 / 2 / 4 hours / Rest of Today):
+a one-off override that keeps the display awake in any run state, e.g. on a day off.
+Each tick declares activity through a **separate** `PowerAssertionNudger`
+(`screenWaker`), so it never moves the mouse, needs no Accessibility and survives the
+jiggle nudger being released on pause/state changes. The end time persists as
+`keepScreenOnUntil`; nap prevention is held while it's on. It doesn't touch `RunState`.
+
 Consequence: during working hours the screensaver, display sleep and idle auto-lock
 don't trigger. Outside hours or while paused, no new nudges are made.
 
@@ -84,7 +91,7 @@ JiggleX/                         # App target (module JiggleX, product "Jiggle-X
 └── Views/ SettingsView.swift, AboutView.swift, LogView.swift
 Shared/
 ├── Constants.swift              # bundle id, UserDefaults keys
-├── Models/ Schedule.swift (Weekday, TimeOfDay, summary), BreakSettings.swift, PauseState.swift, RunState.swift
+├── Models/ Schedule.swift (Weekday, TimeOfDay, summary), BreakSettings.swift, KeepScreenOn.swift, PauseState.swift, RunState.swift
 └── Services/
     ├── ScheduleEvaluator.swift  # pure: isInWindow, nextWindowStart
     ├── ActivityController.swift # state machine, 15 s tick, wake/clock/timezone observers

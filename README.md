@@ -29,6 +29,9 @@ it, the menu shows a warning item that opens that settings pane.
   input from you (default 15 min), it stops jiggling for a random 1–15 minutes so Teams
   shows you Away now and then, like a real person stepping away. Touching the mouse or
   keyboard ends a break. Off by default; set it up in Settings › Random Breaks.
+- **Keep Screen On** (left-click menu): need the display awake on a day off? Pick 1,
+  2 or 4 hours or Rest of Today. It keeps the screen on without moving the mouse and
+  switches itself off when the time is up. No schedule changes needed.
 - Optional Launch at Login.
 
 Why real mouse events? macOS's `IOPMAssertionDeclareUserActivity` wakes the display,

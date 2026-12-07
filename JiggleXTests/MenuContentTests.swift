@@ -12,6 +12,10 @@ final class MenuContentTests: XCTestCase {
         XCTAssertEqual(MenuContent.statusTitle(.outsideHours, calendar: cal), "Outside working hours")
     }
 
+    func testScreenOnStatus() {
+        XCTAssertEqual(MenuContent.screenOnStatus(until: date(2026, 12, 5, 15, 40), calendar: cal), "Screen on until 3:40 PM")
+    }
+
     func testActions() {
         XCTAssertEqual(MenuContent.actions(for: .active), [.pause, .pauseUntilTomorrow])
         XCTAssertEqual(MenuContent.actions(for: .paused), [.resume])

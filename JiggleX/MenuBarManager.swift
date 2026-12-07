@@ -75,6 +75,21 @@ final class MenuBarManager: NSObject, NSWindowDelegate {
                 menu.addItem(item(String(localized: "Resume"), #selector(resume)))
             }
         }
+        menu.addItem(.separator())
+        if let end = controller.keepScreenOnUntil {
+            menu.addItem(disabledItem(MenuContent.screenOnStatus(until: end)))
+            menu.addItem(item(String(localized: "Stop Keeping Screen On"), #selector(stopKeepingScreenOn)))
+        } else {
+            let submenu = NSMenu()
+            for (index, duration) in KeepScreenOnDuration.allCases.enumerated() {
+                let durationItem = item(duration.title, #selector(keepScreenOn(_:)))
+                durationItem.tag = index
+                submenu.addItem(durationItem)
+            }
+            let parent = NSMenuItem(title: String(localized: "Keep Screen On"), action: nil, keyEquivalent: "")
+            parent.submenu = submenu
+            menu.addItem(parent)
+        }
         return menu
     }
 
@@ -105,6 +120,11 @@ final class MenuBarManager: NSObject, NSWindowDelegate {
     @objc private func pause() { controller.pause() }
     @objc private func pauseUntilTomorrow() { controller.pauseUntilTomorrow() }
     @objc private func resume() { controller.resume() }
+    @objc private func keepScreenOn(_ sender: NSMenuItem) {
+        let duration = KeepScreenOnDuration.allCases[sender.tag]
+        controller.keepScreenOn(until: duration.endDate(from: Date(), calendar: .autoupdatingCurrent))
+    }
+    @objc private func stopKeepingScreenOn() { controller.stopKeepingScreenOn() }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func openAccessibilitySettings() { AccessibilityPermission.openSettings() }
 
